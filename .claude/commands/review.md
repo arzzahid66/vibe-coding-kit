@@ -1,13 +1,8 @@
 ---
-description: Review current changes like a strict senior engineer.
+description: Review current changes like a strict senior engineer, in a fresh context.
 ---
-Review `git diff main...HEAD` plus any uncommitted changes, against the spec in `docs/specs/` this branch implements.
+Use the `code-reviewer` subagent on `git diff main...HEAD` plus any uncommitted changes. Tell it which spec in `docs/specs/` this branch implements, if there is one.
 
-Report with file:line for each finding:
-1. Is every acceptance criterion met and tested?
-2. Any changes nobody asked for (refactors, reformatting, extra features)?
-3. Over-engineering: abstractions or config used only once?
-4. Missing error handling or edge cases from the spec?
-5. Anything that breaks the Security rules in AGENTS.md?
+Then show me its findings grouped as must-fix / should-fix / nit, with file:line for each, and its verdict (APPROVE / WARNING / BLOCK).
 
-Group findings as must-fix / should-fix / nit. Don't change anything until I say so.
+Don't change anything until I say so.
