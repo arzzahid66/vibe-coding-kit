@@ -20,9 +20,13 @@ Works with: Claude Code, Cursor, Codex, GitHub Copilot, Gemini CLI, and any proj
 | `docs/PROGRESS.md` | The AI's memory | Where we stopped and what comes next |
 | `docs/decisions/_TEMPLATE.md` | Why we chose X | So nobody (human or AI) undoes a decision by accident |
 | `docs/SECURITY-CHECKLIST.md` | Before you launch | 15 checks that catch most beginner security mistakes |
-| `.claude/settings.json` | Auto guardrails | Blocks Claude from reading `.env`, force-pushing, `rm -rf` |
+| `.claude/settings.json` | Auto guardrails | Blocks reading `.env` and SSH/cloud keys, force-pushing, `rm -rf`; asks before `git push`, `curl`, `ssh` |
+| `.claude/hooks/guard.py` | A lock, not a request | Blocks secrets in code, `curl ... \| sh`, `--no-verify`, force-push, printing `.env` |
 | `.claude/commands/*.md` | Slash commands | `/plan-feature`, `/review`, `/security-check`, `/handoff` |
-| `.claude/agents/security-reviewer.md` | A second pair of eyes | A separate AI that only reviews for security |
+| `.claude/agents/code-reviewer.md` | Fresh eyes on every change | Reports only problems it's sure about, with proof. Zero findings is OK. |
+| `.claude/agents/security-reviewer.md` | A second pair of eyes | A separate AI that only reviews for security, including your agent setup |
+| `.claude/skills/tdd/` | Test first, with proof | No code until a test fails for the right reason |
+| `.claude/skills/verify/` | Before saying "done" | Runs the checks and reports PASS / FAIL with real output |
 | `PROMPTS.md` | Copy-paste prompts | Good prompts for everyday tasks |
 
 ---
@@ -42,7 +46,7 @@ That's it.
 ## The daily loop
 
 ```
-Plan  →  Build one small step  →  Run the check  →  Review  →  Save progress  →  /clear
+Plan  →  Test first  →  Build one small step  →  Verify  →  Review  →  Save progress  →  /clear
 ```
 
 - **One chat = one feature.** Long chats make the AI forget your rules.
@@ -59,6 +63,16 @@ Plan  →  Build one small step  →  Run the check  →  Review  →  Save prog
 4. **Turn goals into tests:** "Fix the bug" means writing a failing test first, then making it pass.
 
 These are adapted from [andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills), a popular CLAUDE.md built from Andrej Karpathy's notes on common LLM coding mistakes.
+
+The `code-reviewer` agent, the `tdd` and `verify` skills, and parts of the `security-reviewer` agent and the guard hook are adapted and simplified from [ECC](https://github.com/affaan-m/ECC) by Affaan Mustafa (MIT License, Copyright (c) 2026 Affaan Mustafa). We took only a few pieces on purpose: the full ECC catalog has hundreds of skills, and every installed skill uses some of your context window.
+
+---
+
+## A rule vs. a hook
+- A **rule** in `AGENTS.md` is a request. The AI can forget it in a long chat.
+- A **hook** is a script that runs outside the AI before every file write and shell command. It can't be forgotten.
+
+The guard hook needs `python3` on your PATH. On Windows, change `python3` to `python` in `.claude/settings.json` if needed.
 
 ---
 
